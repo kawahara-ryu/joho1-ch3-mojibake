@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文字のデジタル化と脱力文字化け探偵局 | 高校「情報I」第3章 体験ラボ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=JetBrains+Mono:wght@600;800&family=M+PLUS+Rounded+1c:wght@500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./lego-base.css">
+    <link rel="stylesheet" href="./lego-suite.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <!-- フラッシュ＆判定コールアウト -->
+    <div id="det-flash" class="det-flash" aria-hidden="true"></div>
+    <div id="judge-callout" class="judge-callout" aria-live="polite">
+        <div id="judge-main" class="judge-main">🔎 CASE SOLVED!!</div>
+        <div id="judge-sub" class="judge-sub">+350 PT</div>
+    </div>
+
+    <div class="det-shell">
+        <!-- トップHUD -->
+        <header class="det-hud">
+            <div class="hud-left">
+                <span class="det-pill">🔎 CASE // CH.3</span>
+                <div class="hud-title-wrap">
+                    <div class="hud-title">文字のデジタル化と脱力文字化け探偵局</div>
+                    <div class="hud-specs mono">ASCII · SHIFT_JIS · UTF-8 · ENCODE/DECODE · BYTE CALC</div>
+                </div>
+            </div>
+
+            <div class="hud-meters">
+                <div class="hud-stat">
+                    <small>SCORE</small>
+                    <strong id="hud-score" class="mono">0</strong>
+                </div>
+                <div class="hud-stat">
+                    <small>CASE</small>
+                    <strong id="hud-progress" class="mono">0 / 4</strong>
+                </div>
+                <div class="hud-stat role-stat">
+                    <small>RANK</small>
+                    <strong id="hud-job">時給1,100円 捜査見習い</strong>
+                </div>
+            </div>
+
+            <nav class="hud-actions" aria-label="探偵局ツール">
+                <button type="button" class="hud-btn" id="btn-to-title">🏠 表紙</button>
+                <button type="button" class="hud-btn btn-gold" id="btn-open-mock">📋 共通テスト演習</button>
+                <button type="button" class="hud-btn btn-pink" id="btn-open-hub">🔥 特訓＆推し</button>
+                <button type="button" class="hud-btn" id="btn-open-memo">📝 メモ</button>
+                <button type="button" class="hud-btn" id="btn-open-proj">📺 投影</button>
+                <button type="button" class="hud-btn" id="btn-open-guide">📖 虎の巻</button>
+                <button type="button" class="hud-btn" id="btn-toggle-bgm">🎵 BGM:OFF</button>
+                <button type="button" class="hud-btn is-on" id="btn-toggle-se">🔊 SE:ON</button>
+            </nav>
+        </header>
+
+        <!-- ========== 1. タイトル画面 ========== -->
+        <section id="screen-title" class="screen active">
+            <div class="title-card">
+                <div class="title-visual-col">
+                    <div class="det-frame">
+                        <span class="file-badge mono">TOP SECRET // UTF-8 ≠ SHIFT_JIS</span>
+                        <img src="./mojibake_hero.jpg" alt="虚無おにぎり探偵と虚無ナス助手の文字化け探偵局" class="hero-img">
+                    </div>
+
+                    <div class="mascot-talk">
+                        <div class="avatar-ring">
+                            <img src="./mojibake_avatar.jpg" alt="虚無おにぎり探偵とナス助手" class="avatar-img">
+                            <span class="avatar-acc js-char-acc"></span>
+                        </div>
+                        <div class="talk-bubble">
+                            <div class="talk-name">🍙 名探偵・虚無おにぎり（<span class="js-char-job">時給1,100円 捜査見習い</span>）</div>
+                            <p>「依頼文が『縺翫・繧医≧』に化けて読めないニギ…早く4事件解決してコタツで14時間寝たいニギ…」</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="title-info-col">
+                    <div class="tag-row">
+                        <span class="tag-pill em">🔡 ASCII 7bit暗号</span>
+                        <span class="tag-pill gold">👾 本物の文字化け再現</span>
+                        <span class="tag-pill rose">📏 UTF-8＆容量計算</span>
+                    </div>
+                    <h1 class="main-logo">
+                        <span class="logo-sub">高校「情報I」第3章 体験シミュレーター＆演習</span>
+                        文字のデジタル化と<br><span class="det-gradient">脱力文字化け探偵局</span>
+                    </h1>
+                    <p class="lead-copy">
+                        ASCII16進ダンプ・本物の<code>UTF-8 ⇄ Shift_JIS</code>文字化け再現機・文字コード別バイト数比較・壊れたHTMLの修復を<strong>手で触って捜査体験</strong>！
+                    </p>
+
+                    <button type="button" class="cta-start pulse-glow" id="btn-start-lab">
+                        🔎 探偵局を開設して4大文字化け事件を捜査する
+                    </button>
+
+                    <div class="title-quick-grid">
+                        <button type="button" class="quick-btn gold" id="btn-title-mock">📋 共通テスト演習(2類題)</button>
+                        <button type="button" class="quick-btn pink" id="btn-title-redpen">🖍️ 勘違い赤ペン添削</button>
+                        <button type="button" class="quick-btn cyan" id="btn-title-speed">⚡ 60秒スピード検定</button>
+                        <button type="button" class="quick-btn lime" id="btn-title-wardrobe">👗 着せ替え＆実績</button>
+                    </div>
+
+                    <div class="title-mini-note">
+                        <span>🎯 教科書3章p.8-9・2章meta charset・共通テスト知識問題対応</span>
+                        <span>🎵 BGM: 魔王魂</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== 2. メイン体験捜査画面 ========== -->
+        <section id="screen-lab" class="screen">
+            <div class="stage-tabs" role="tablist">
+                <button type="button" class="stage-tab active" data-stage="1" id="tab-stage-1">
+                    <span class="st-num">1</span>
+                    <span class="st-lbl">ASCII暗号解読</span>
+                    <span class="st-mark" id="mark-s1">未</span>
+                </button>
+                <button type="button" class="stage-tab" data-stage="2" id="tab-stage-2">
+                    <span class="st-num">2</span>
+                    <span class="st-lbl">文字化け再現ラボ</span>
+                    <span class="st-mark" id="mark-s2">未</span>
+                </button>
+                <button type="button" class="stage-tab" data-stage="3" id="tab-stage-3">
+                    <span class="st-num">3</span>
+                    <span class="st-lbl">バイト数＆容量</span>
+                    <span class="st-mark" id="mark-s3">未</span>
+                </button>
+                <button type="button" class="stage-tab" data-stage="4" id="tab-stage-4">
+                    <span class="st-num">4</span>
+                    <span class="st-lbl">Web修復＆制御</span>
+                    <span class="st-mark" id="mark-s4">未</span>
+                </button>
+            </div>
+
+            <div class="lab-workspace">
+                <!-- 左ペイン：証拠解析コンソール -->
+                <div class="lab-left">
+                    <!-- VIEW 1: ASCIIリアルタイム暗号機 -->
+                    <div class="ev-board" id="board-s1">
+                        <div class="board-head">
+                            <span class="board-badge mono">EVIDENCE 01 // ASCII (7bit = 128文字) エンコーダ</span>
+                            <span class="board-stat mono">A=41(16) / a=61(16) / 0=30(16)</span>
+                        </div>
+                        <div class="ascii-presets">
+                            <button type="button" class="mini-chip active" data-word="CAT">CAT</button>
+                            <button type="button" class="mini-chip" data-word="JOHO">JOHO</button>
+                            <button type="button" class="mini-chip" data-word="A0a">A0a</button>
+                            <button type="button" class="mini-chip" data-word="CAFE">CAFE</button>
+                        </div>
+                        <div class="ascii-cards" id="s1-ascii-cards"></div>
+                        <div class="board-foot mono" id="s1-foot">
+                            💡 英大文字は 41(A) から1ずつ連番！大文字＋20(16)[=32] で小文字になる！
+                        </div>
+                    </div>
+
+                    <!-- VIEW 2: 本物の文字化け再現ラボ -->
+                    <div class="ev-board hidden" id="board-s2">
+                        <div class="board-head">
+                            <span class="board-badge mono">EVIDENCE 02 // REAL ENCODE × DECODE 実験機</span>
+                            <span class="board-stat mono" id="s2-match-badge">一致：正常表示</span>
+                        </div>
+
+                        <div class="garble-controls">
+                            <div class="g-ctrl-row">
+                                <label>① 元テキスト：</label>
+                                <div class="preset-inline" id="s2-word-btns">
+                                    <button type="button" class="mini-chip active" data-txt="おはよう">おはよう</button>
+                                    <button type="button" class="mini-chip" data-txt="テスト満点">テスト満点</button>
+                                    <button type="button" class="mini-chip" data-txt="コタツ最高">コタツ最高</button>
+                                </div>
+                            </div>
+                            <div class="g-ctrl-row">
+                                <label>② 送信エンコード：</label>
+                                <span class="enc-fixed mono">UTF-8（3バイト/文字）</span>
+                            </div>
+                            <div class="g-ctrl-row">
+                                <label>③ 受信デコード（切替）：</label>
+                                <div class="preset-inline" id="s2-dec-btns">
+                                    <button type="button" class="mini-chip active" data-dec="utf-8">UTF-8（一致）</button>
+                                    <button type="button" class="mini-chip danger" data-dec="shift_jis">Shift_JIS（不一致!）</button>
+                                    <button type="button" class="mini-chip danger" data-dec="euc-jp">EUC-JP（不一致!）</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="hex-dump-box mono" id="s2-hex-dump">UTF-8 バイト列：E3 81 8A ...</div>
+                        <div class="decoded-screen" id="s2-decoded-out">おはよう</div>
+                        <div class="board-foot" id="s2-foot">
+                            🔎 まず「Shift_JIS（不一致!）」を押して本物の文字化けを発生させ、その後「UTF-8（一致）」で復元しよう！
+                        </div>
+                    </div>
+
+                    <!-- VIEW 3: バイト数＆テキスト容量比較ラボ -->
+                    <div class="ev-board hidden" id="board-s3">
+                        <div class="board-head">
+                            <span class="board-badge mono">EVIDENCE 03 // 文字コード別バイト数＆容量比較</span>
+                            <span class="board-stat mono" id="s3-visited-lbl">確認済：1 / 3</span>
+                        </div>
+
+                        <div class="ascii-presets" id="s3-sample-btns">
+                            <button type="button" class="mini-chip active" data-sm="en">ABCDE (英字5文字)</button>
+                            <button type="button" class="mini-chip" data-sm="ja">おはよう (日本語4文字)</button>
+                            <button type="button" class="mini-chip" data-sm="em">🍙🍆🔥 (絵文字3個)</button>
+                        </div>
+
+                        <div class="byte-bars" id="s3-byte-bars"></div>
+                        <div class="board-foot mono" id="s3-foot">
+                            📏 UTF-8は可変長：英数字1B / 日本語3B / 絵文字4B！Shift_JISは英数字1B / 日本語2B！
+                        </div>
+                    </div>
+
+                    <!-- VIEW 4: Webページ文字化け現場修復ラボ -->
+                    <div class="ev-board hidden" id="board-s4">
+                        <div class="board-head">
+                            <span class="board-badge mono">EVIDENCE 04 // Webページ文字化け現場検証</span>
+                            <span class="board-stat mono" id="s4-html-status">⚠️ 文字化け発生中</span>
+                        </div>
+
+                        <div class="html-code-box mono">
+                            <div>&lt;!DOCTYPE html&gt;</div>
+                            <div>&lt;html lang="ja"&gt;</div>
+                            <div>&lt;head&gt;</div>
+                            <div class="code-hl" id="s4-meta-line">&nbsp;&nbsp;&lt;meta charset="<strong id="s4-charset-val">Shift_JIS</strong>"&gt; &lt;!-- ← ここが犯人!? --&gt;</div>
+                            <div>&lt;/head&gt;</div>
+                            <div>&lt;body&gt;&lt;h1&gt;極秘ニュース&lt;/h1&gt;&lt;/body&gt;</div>
+                        </div>
+
+                        <div class="browser-preview" id="s4-browser-preview">
+                            <div class="bp-bar mono">🌐 https://detective.example/news.html</div>
+                            <div class="bp-body garbled" id="s4-preview-text">讌ｵ遘倥ル繝･繝ｼ繧ｹ・壽・譌･縺ｯ莨代∩縺ｧ縺吶・</div>
+                        </div>
+
+                        <div class="s4-fix-btns">
+                            <button type="button" class="action-submit" id="btn-s4-fix-utf8">🛠️ charset="UTF-8" に修正して再読込！</button>
+                            <button type="button" class="mini-reset-btn" id="btn-s4-break">↺ 壊す</button>
+                        </div>
+                    </div>
+
+                    <!-- おにぎり探偵の脱力つぶやき -->
+                    <div class="lab-talk">
+                        <div class="avatar-ring sm">
+                            <img src="./mojibake_avatar.jpg" alt="虚無おにぎり探偵" class="avatar-img">
+                            <span class="avatar-acc js-char-acc"></span>
+                        </div>
+                        <div class="lab-talk-txt" id="lab-mascot-msg">
+                            まずは左のASCII暗号機で「A=41(16)」の連番ルールを確かめて、事件1の暗号を解読するニギ！
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右ペイン：事件ミッション＆確認クイズ -->
+                <div class="lab-right">
+                    <!-- STAGE 1 パネル -->
+                    <div class="ctrl-panel active" id="panel-stage-1">
+                        <div class="mission-box">
+                            <div class="mission-head">
+                                <span class="m-pill">事件 1 / 4 // ASCIIコード(7bit)</span>
+                                <strong>16進ASCII暗号「43 41 46 45」を解読せよ！</strong>
+                            </div>
+                            <p class="mission-desc">
+                                ASCIIコードでは <code>'A'=41(16)</code> からアルファベット順に1ずつ増える！左のボタンで <code>CAFE</code> を確認して暗号を解読しよう！
+                            </p>
+                        </div>
+
+                        <div class="ctrl-group">
+                            <div class="ctrl-label-row"><label>🔑 ASCII 3大基準コード（これだけ暗記！）</label></div>
+                            <div class="ref-chips mono">
+                                <span>'0' = 30(16) [48]</span><span>'A' = 41(16) [65]</span><span>'a' = 61(16) [97]</span>
+                            </div>
+                        </div>
+
+                        <div class="check-card">
+                            <div class="check-q" id="s1-quiz-q">🔒 まず左の「CAFE」ボタンを押してASCII 16進コードを確認しよう！</div>
+                            <div class="check-opts" id="s1-quiz-opts"></div>
+                        </div>
+                    </div>
+
+                    <!-- STAGE 2 パネル -->
+                    <div class="ctrl-panel" id="panel-stage-2">
+                        <div class="mission-box">
+                            <div class="mission-head">
+                                <span class="m-pill">事件 2 / 4 // エンコード＆文字化け</span>
+                                <strong>わざと文字化けを起こし、正しいデコードで復元せよ！</strong>
+                            </div>
+                            <p class="mission-desc">
+                                左の実験機で <strong>①「Shift_JIS（不一致!）」を押して本物の文字化けを目撃</strong> ➔ <strong>②「UTF-8（一致）」に戻して復元</strong> しよう！
+                            </p>
+                        </div>
+
+                        <div class="ctrl-group">
+                            <div class="ctrl-label-row"><label>📌 エンコード vs デコード</label></div>
+                            <div class="checker-readout">
+                                ・<strong>エンコード（符号化）</strong>：文字 ➔ 0と1のバイト列に変換<br>
+                                ・<strong>デコード（復号）</strong>：バイト列 ➔ 元の文字に戻す（規格が違うと文字化け！）
+                            </div>
+                        </div>
+
+                        <div class="check-card">
+                            <div class="check-q" id="s2-quiz-q">🔒 まず左で「Shift_JIS（不一致!）」→「UTF-8（一致）」の順に押して文字化けと復元を体感しよう！</div>
+                            <div class="check-opts" id="s2-quiz-opts"></div>
+                        </div>
+                    </div>
+
+                    <!-- STAGE 3 パネル -->
+                    <div class="ctrl-panel" id="panel-stage-3">
+                        <div class="mission-box">
+                            <div class="mission-head">
+                                <span class="m-pill">事件 3 / 4 // バイト数＆テキスト容量</span>
+                                <strong>英字・日本語・絵文字の3種を比較してデータ量を計算せよ！</strong>
+                            </div>
+                            <p class="mission-desc">
+                                左の3ボタン（英字・日本語・絵文字）をすべてクリックして、規格ごとのバイト数の違いを確かめよう！
+                            </p>
+                        </div>
+
+                        <div class="ctrl-group">
+                            <div class="ctrl-label-row"><label>📐 教科書p.9 例題公式</label></div>
+                            <div class="checker-readout mono">
+                                テキスト容量(B) ＝ 1文字のバイト数 × 文字数（1 kB = 1,000 B）
+                            </div>
+                        </div>
+
+                        <div class="check-card">
+                            <div class="check-q" id="s3-quiz-q">🔒 まず左の3ボタン（英字・日本語・絵文字）をすべて押してバイト数を比べよう！（1/3）</div>
+                            <div class="check-opts" id="s3-quiz-opts"></div>
+                        </div>
+                    </div>
+
+                    <!-- STAGE 4 パネル -->
+                    <div class="ctrl-panel" id="panel-stage-4">
+                        <div class="mission-box">
+                            <div class="mission-head">
+                                <span class="m-pill">事件 4 / 4 // Web文字化け修復＆制御コード</span>
+                                <strong>HTMLの文字コード指定ミスを直して事件を完全解決せよ！</strong>
+                            </div>
+                            <p class="mission-desc">
+                                UTF-8で保存されたHTMLなのに <code>&lt;meta charset="Shift_JIS"&gt;</code> と書かれて文字化け中！左の修復ボタンで直そう！
+                            </p>
+                        </div>
+
+                        <div class="ctrl-group">
+                            <div class="ctrl-label-row"><label>⚙️ 見えない文字「制御コード」（教科書p.8）</label></div>
+                            <div class="checker-readout mono">
+                                00(16)〜1F(16) と 7F(16)：改行(0A:LF) / 復帰(0D:CR) / 削除(7F:DEL) など画面に出ない命令コード！
+                            </div>
+                        </div>
+
+                        <div class="check-card">
+                            <div class="check-q" id="s4-quiz-q">🔒 まず左の「🛠️ charset="UTF-8" に修正」を押してWebページを復旧しよう！</div>
+                            <div class="check-opts" id="s4-quiz-opts"></div>
+                        </div>
+                    </div>
+
+                    <div class="stage-footer-bar">
+                        <button type="button" class="footer-nav-btn" id="btn-prev-stage">◀ 前の事件</button>
+                        <button type="button" class="footer-nav-btn primary" id="btn-next-stage">事件 2 へ進む ▶</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== 3. クリア＆認定免許証画面 ========== -->
+        <section id="screen-clear" class="screen">
+            <div class="clear-wrap">
+                <div class="clear-top-grid">
+                    <div class="clear-banner-col">
+                        <img src="./mojibake_clear.jpg" alt="虚無おにぎり探偵とナス助手の事件解決祝賀" class="clear-hero-img">
+                        <div class="clear-quote">
+                            「全4事件の文字化けを完全解決したニギ…名探偵トロフィーより今すぐ温かいコタツで14時間爆睡したいニギ…」
+                        </div>
+                        <div id="stamp-synced-chip" class="stamp-chip"></div>
+                    </div>
+                    <div class="clear-license-col">
+                        <div id="clear-license-slot"></div>
+                    </div>
+                </div>
+
+                <div class="clear-actions-row">
+                    <button type="button" class="quick-btn gold" id="btn-clear-mock">📋 共通テスト演習(2類題)に挑戦！</button>
+                    <button type="button" class="quick-btn pink" id="btn-clear-redpen">🖍️ 勘違い答案・赤ペン添削</button>
+                    <button type="button" class="quick-btn cyan" id="btn-clear-speed">⚡ 60秒スピード検定</button>
+                    <button type="button" class="quick-btn lime" id="btn-clear-back">🔁 探偵局に戻って再捜査</button>
+                </div>
+
+                <div id="clear-karte-slot"></div>
+                <div id="clear-passcode-slot"></div>
+            </div>
+        </section>
+    </div>
+
+    <script src="./lego-ui.js"></script>
+    <script src="./lego-suite.js"></script>
+    <script src="./main.js"></script>
+</body>
+</html>
