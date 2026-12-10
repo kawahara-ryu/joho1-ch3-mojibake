@@ -856,6 +856,104 @@ const detSuite = LegoSuite.create({
                     exp: '10 × 1B ＋ 10 × 3B ＝ 10 + 30 ＝ <strong>40 B</strong>！（UTF-8の可変長の特徴！）'
                 }
             ]
+        },
+        {
+            shortName: '類題3（2027予想）：UTF-8 可変長3バイト復号 ＆ コードポイント復元',
+            badge: '6空欄 · 2026進研6月×2027本試トレンド直撃',
+            rescueSteps: [
+                { head: 'STEP 1：先頭バイトでバイト数を即判定', body: 'UTF-8は先頭バイトが <code>0...</code>＝1B、<code>110...</code>＝2B、<code>1110...</code>＝<b>3B</b>、<code>11110...</code>＝4B！' },
+                { head: 'STEP 2：制御ビットを剥がして16bit連結', body: '<code>1110xxxx 10xxxxxx 10xxxxxx</code> から 4+6+6＝<b>16bit</b> を取り出す。<code>E5 A0 B1</code> → <code>0101 100000 110001</code>！' },
+                { head: 'STEP 3：4bitずつ16進数へ直して完成', body: '<code>0101 1000 0011 0001</code> ＝ <code>5 8 3 1</code> → <b>U+5831</b>（漢字「報」）！' }
+            ],
+            passageHtml: `
+                <p>UTF-8は文字の種類に応じて1〜4バイトを使い分ける可変長符号化方式であり、各バイトの先頭制御ビットを見ればバイト数が判別できる（<strong>表1・図1</strong>）。先頭が <code>1110</code> で始まる日本語の漢字は合計 <span class="ls-blank-chip" id="ls-chip-0">ア</span> バイトで構成され、制御ビットを取り除いた残り（4bit＋6bit＋6bit）の計 <span class="ls-blank-chip" id="ls-chip-1">イ</span> ビットがUnicodeのコードポイント本体となる。</p>
+
+                <div class="ls-figure-box">
+                    <div class="ls-figure-title">🧩 図1：UTF-8 3バイト列 <code>E5 A0 B1</code> のビット分解 ＆ 表1：先頭ビット規則</div>
+                    <div class="ls-fig-grid2">
+                        <div class="ls-fig-sub">
+                            <div class="ls-fig-cap">図1：制御ビット除去 → 16bit連結 → U+XXXX</div>
+                            <svg class="ls-svg-light" viewBox="0 0 264 134" aria-label="UTF-8 3バイト復号図">
+                                <rect x="6" y="8" width="80" height="44" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+                                <text x="46" y="23" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1e3a8a">1B目: E5(16)</text>
+                                <text x="46" y="37" text-anchor="middle" font-size="8" font-weight="800" fill="#64748b">1110 <tspan fill="#dc2626">［ウ］</tspan></text>
+                                <text x="46" y="48" text-anchor="middle" font-size="7" fill="#475569">下4bit抽出</text>
+
+                                <rect x="92" y="8" width="80" height="44" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                                <text x="132" y="23" text-anchor="middle" font-size="8.5" font-weight="800" fill="#92400e">2B目: A0(16)</text>
+                                <text x="132" y="37" text-anchor="middle" font-size="8" font-weight="800" fill="#64748b">10 <tspan fill="#b45309">100000</tspan></text>
+                                <text x="132" y="48" text-anchor="middle" font-size="7" fill="#475569">下6bit抽出</text>
+
+                                <rect x="178" y="8" width="80" height="44" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+                                <text x="218" y="23" text-anchor="middle" font-size="8.5" font-weight="800" fill="#14532d">3B目: B1(16)</text>
+                                <text x="218" y="37" text-anchor="middle" font-size="8" font-weight="800" fill="#64748b">10 <tspan fill="#15803d">110001</tspan></text>
+                                <text x="218" y="48" text-anchor="middle" font-size="7" fill="#475569">下6bit抽出</text>
+
+                                <line x1="46" y1="52" x2="88" y2="74" stroke="#2563eb" stroke-width="1.6"/>
+                                <line x1="132" y1="52" x2="132" y2="74" stroke="#d97706" stroke-width="1.6"/>
+                                <line x1="218" y1="52" x2="176" y2="74" stroke="#16a34a" stroke-width="1.6"/>
+
+                                <rect x="18" y="76" width="228" height="24" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="1.4"/>
+                                <text x="132" y="92" text-anchor="middle" font-size="8.5" font-weight="900" fill="#0f172a">連結16bit：0101 1000 0011 0001</text>
+
+                                <rect x="52" y="106" width="160" height="22" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+                                <text x="132" y="120" text-anchor="middle" font-size="9" font-weight="900" fill="#991b1b">コードポイント：［オ］（報）</text>
+                            </svg>
+                        </div>
+                        <div class="ls-fig-sub">
+                            <div class="ls-fig-cap">表1：UTF-8 バイト構造テンプレート</div>
+                            <table class="ls-table">
+                                <thead><tr><th>バイト数</th><th>先頭〜後続ビット構造</th><th>有効bit</th></tr></thead>
+                                <tbody>
+                                    <tr><td>1 B (英数)</td><td><code>0xxxxxxx</code></td><td>7 bit</td></tr>
+                                    <tr><td>2 B</td><td><code>110xxxxx 10xxxxxx</code></td><td>11 bit</td></tr>
+                                    <tr><td class="hl-blank">［ア］ B</td><td><code>1110xxxx 10xxxxxx 10xxxxxx</code></td><td class="hl-blank">［イ］ bit</td></tr>
+                                    <tr><td>4 B (絵文字)</td><td><code>11110xxx 10xxxxxx ×3</code></td><td>21 bit</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <p><strong>図1</strong>の3バイトデータ <code>E5 A0 B1</code>（16進）を復号しよう。1バイト目 <code>E5</code>（2進 <code>1110 0101</code>）から取り出す下位4ビットは <span class="ls-blank-chip" id="ls-chip-2">ウ</span>、2・3バイト目 <code>A0</code>（<code>1010 0000</code>）と <code>B1</code>（<code>1011 0001</code>）から取り出す下位6ビットずつの連結は <span class="ls-blank-chip" id="ls-chip-3">エ</span> である。計16ビットを4ビットごとに16進数へ変換するとコードポイントは <span class="ls-blank-chip" id="ls-chip-4">オ</span>（文字「報」）となる。なお、半角英字2文字と漢字1文字の文字列「<code>AI報</code>」をUTF-8で保存すると合計 <span class="ls-blank-chip" id="ls-chip-5">カ</span> バイトである。</p>`,
+            blanks: [
+                {
+                    label: 'ア', title: '先頭が 1110 で始まるUTF-8文字の合計バイト数（表1）', diagId: 'unicode',
+                    opts: ['3', '2', '4', '1'], ans: 0,
+                    hint: '先頭に連続する「1」の個数（1110 は1が3個）がそのままバイト数になるよ！',
+                    exp: '先頭が <code>1110</code>（1が3連続）のUTF-8文字は <strong>3バイト</strong> 構成です。'
+                },
+                {
+                    label: 'イ', title: 'UTF-8の3バイト形式でコードポイント本体に使える有効ビット総数', diagId: 'byte_calc',
+                    opts: ['16', '12', '18', '24'], ans: 0,
+                    hint: '1バイト目から4bit ＋ 2バイト目から6bit ＋ 3バイト目から6bit ＝ ？',
+                    exp: '4 ＋ 6 ＋ 6 ＝ <strong>16ビット</strong>（4桁の16進数 U+0800〜U+FFFF を表現）です。'
+                },
+                {
+                    label: 'ウ', title: '1バイト目 E5(16) = 1110 0101 から抽出する下位4ビット（図1）', diagId: 'unicode',
+                    opts: ['0101', '1110', '1010', '0110'], ans: 0,
+                    hint: '16進の 5 を4ビット2進数に直すと 4+1 = 0101 だね！',
+                    exp: '<code>E5</code> の下位4ビット（5）は <strong>0101</strong> です。'
+                },
+                {
+                    label: 'エ', title: '2バイト目 A0 と 3バイト目 B1 から抽出した下位6ビットずつの連結', diagId: 'unicode',
+                    opts: ['100000 110001', '101000 101100', '000000 000001', '100001 110000'], ans: 0,
+                    hint: 'A0=10100000 の先頭「10」を除くと 100000、B1=10110001 の先頭「10」を除くと 110001！',
+                    exp: '各後続バイトから先頭2ビット <code>10</code> を除くと <strong>100000 110001</strong> です。'
+                },
+                {
+                    label: 'オ', title: '連結16ビット 0101 1000 0011 0001 から復元されるUnicodeコードポイント', diagId: 'unicode',
+                    opts: ['U+5831', 'U+5A31', 'U+E5A0', 'U+50B1'], ans: 0,
+                    hint: '4ビットずつ16進数に：0101=5、1000=8、0011=3、0001=1！',
+                    exp: '4ビットごとに16進変換すると <code>5, 8, 3, 1</code> → <strong>U+5831</strong>（漢字「報」）になります！'
+                },
+                {
+                    label: 'カ', title: '文字列「AI報」（半角英字2文字＋漢字1文字）のUTF-8総バイト数', diagId: 'byte_calc',
+                    opts: ['5', '3', '6', '9'], ans: 0,
+                    hint: '半角英字は1文字1Bが2文字、漢字は1文字3Bが1文字。合計は何バイト？',
+                    exp: '1B × 2 ＋ 3B × 1 ＝ <strong>5バイト</strong>（可変長UTF-8の超頻出計算）です！'
+                }
+            ]
         }
     ],
 
